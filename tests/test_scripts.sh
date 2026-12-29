@@ -51,4 +51,23 @@ print("  YAML template verified OK")
 PYEOF
 echo "  PASS"
 
+echo "[TEST 4] gcp-egress-guard.sh circuit breaker DRY_RUN tests (below & above 195 GiB)..."
+MOCK_BIN="${TMP_DIR}/bin"
+mkdir -p "$MOCK_BIN"
+cat > "${MOCK_BIN}/vnstat" <<'EOF'
+#!/bin/sh
+printf '{"interfaces":[{"name":"ens4","traffic":{"month":[{"tx":%s}]}}]}\n' "${MOCK_TX_BYTES:-0}"
+EOF
+chmod +x "${MOCK_BIN}/vnstat"
+
+# Below threshold (50 GiB): must NOT trigger alert
+out_low=$(PATH="${MOCK_BIN}:${PATH}" MOCK_TX_BYTES=53687091200 DRY_RUN=1 bash "${REPO_ROOT}/scripts/gcp-egress-guard.sh")
+! printf '%s' "$out_low" | grep -Fq "ALERT:"
+
+# Above threshold (196 GiB): MUST trigger alert & DRY_RUN poweroff
+out_high=$(PATH="${MOCK_BIN}:${PATH}" MOCK_TX_BYTES=210453397504 DRY_RUN=1 bash "${REPO_ROOT}/scripts/gcp-egress-guard.sh")
+printf '%s' "$out_high" | grep -Fq "ALERT:"
+printf '%s' "$out_high" | grep -Fq "Would execute poweroff now"
+echo "  PASS"
+
 echo "ALL TESTS PASSED!"

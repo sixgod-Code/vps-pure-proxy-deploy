@@ -1,6 +1,6 @@
 #!/bin/bash
 # GCP Free Tier (e2-micro Standard 200 GiB/month) 195 GiB egress circuit breaker
-# Dependencies: vnstat, jq, curl, bc
+# Dependencies: vnstat, jq, curl, awk
 set -euo pipefail
 
 IFACE="${IFACE:-ens4}"
@@ -10,6 +10,10 @@ DRY_RUN="${DRY_RUN:-0}"
 
 NOW=$(date '+%Y-%m-%d %H:%M:%S')
 TX_BYTES=$(vnstat --json m -i "$IFACE" | jq -r '.interfaces[0].traffic.month[-1].tx // 0')
+if ! [[ "$TX_BYTES" =~ ^[0-9]+$ ]]; then
+	echo "[$NOW] ERROR: Failed to read numeric TX bytes from vnstat for iface=$IFACE (got: '$TX_BYTES')" >&2
+	exit 1
+fi
 TX_GIB=$(awk -v b="$TX_BYTES" 'BEGIN { printf "%.3f", b / 1073741824 }')
 
 echo "[$NOW] iface=$IFACE monthly_tx=${TX_GIB}GiB limit=${LIMIT_GIB}GiB"
