@@ -124,7 +124,7 @@ echo "*/5 * * * * root /usr/local/sbin/gcp-egress-guard.sh >> /var/log/gcp-egres
 
 👉 **第 2 环（增强版搭档）：[`sixgod-Code/luci-app-cfedge`](https://github.com/sixgod-Code/luci-app-cfedge)**
 - 在插件的 **「模块 1：VPS 套盾优选」** 里填入本项目生成的 `CF-WS` 域名、UUID 和 Path；
-- 路由器每周自动绕过代理走真实宽带测速，挑出 Top 3 香港优选 IP 自动生成独立节点集 `VPS-CF优选` 并 0 秒热重载 OpenClash；
+- 路由器每周自动绕过代理走真实宽带测速，挑出 Top 3 香港优选 IP 自动生成独立节点集 `VPS-CF加速` 并 0 秒热重载 OpenClash；
 - 还顺带支持 **「模块 2：CF-Workers 零 VPS 多国兜底」**，彻底形成三层高可用防线！
 
 ## License

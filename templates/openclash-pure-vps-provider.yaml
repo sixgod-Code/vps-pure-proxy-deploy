@@ -1,5 +1,5 @@
 # OpenClash / Mihomo 纯净直连 VPS 订阅接入模板（配合 clear human-readable 协议命名）
-# 搭配路由器增强插件 luci-app-cfedge 使用时，VPS 侧只负责本区块，优选前置交给 VPS-CF优选 区块。
+# 搭配路由器增强插件 luci-app-cfedge 使用时，VPS 侧只负责本区块，优选前置交给 VPS-CF加速 区块。
 
 proxy-providers:
   GCP俄勒冈-直连:
