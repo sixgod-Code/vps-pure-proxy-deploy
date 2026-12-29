@@ -1,0 +1,29 @@
+# OpenClash / Mihomo 纯净直连 VPS 订阅接入模板（配合 clear human-readable 协议命名）
+# 搭配路由器增强插件 luci-app-cfedge 使用时，VPS 侧只负责本区块，优选前置交给 VPS-CF优选 区块。
+
+proxy-providers:
+  GCP俄勒冈-直连:
+    type: http
+    url: "https://cdn.your-domain.example.com/YOUR_SUB_TOKEN/clash"
+    path: /etc/openclash/proxy_provider/gcp_oregon.yaml
+    interval: 43200
+    health-check:
+      enable: true
+      url: "https://www.gstatic.com/generate_204"
+      expected-status: 204
+      interval: 600
+      timeout: 3000
+      lazy: true
+    override:
+      client-fingerprint: chrome
+      udp: true
+      # 把晦涩的默认主机名重命名为一眼看懂的中文协议标签（兼容美国/AI分组正则，且避开“直连/拒绝/备用”等过滤词）
+      proxy-name:
+        - pattern: ".*-Reality$"
+          target: "🇺🇸 GCP俄勒冈-Reality(原生抗封)"
+        - pattern: ".*-AnyTLS$"
+          target: "🇺🇸 GCP俄勒冈-AnyTLS(原生低延迟)"
+        - pattern: ".*-Hy2$"
+          target: "🇺🇸 GCP俄勒冈-Hy2(弱网抗丢包)"
+        - pattern: ".*-CF-WS$"
+          target: "🇺🇸 GCP俄勒冈-CF-WS(默认回源)"
